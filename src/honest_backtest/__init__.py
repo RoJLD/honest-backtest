@@ -5,7 +5,17 @@ compare two forecasts (Diebold-Mariano), and control the family-wise error rate 
 (Romano-Wolf / White Reality Check). numpy/scipy/pandas-pure, no other dependencies.
 """
 
+from honest_backtest.engine import BacktestResult, run_backtest
 from honest_backtest.forecast_eval import diebold_mariano, qlike
+from honest_backtest.metrics import (
+    ann_return,
+    ann_vol,
+    calmar,
+    max_drawdown,
+    sharpe,
+    sortino,
+    summary,
+)
 from honest_backtest.multiple_testing import benjamini_hochberg, reality_check, romano_wolf
 from honest_backtest.overfit import (
     build_return_matrix,
@@ -16,21 +26,39 @@ from honest_backtest.overfit import (
     probabilistic_sharpe_ratio,
 )
 from honest_backtest.resample import block_resample_idx, ci_from_bootstrap
+from honest_backtest.walkforward import run_walk_forward, walk_forward_splits
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 __all__ = [
+    # backtest harness
+    "run_backtest",
+    "BacktestResult",
+    "run_walk_forward",
+    "walk_forward_splits",
+    # metrics
+    "sharpe",
+    "sortino",
+    "max_drawdown",
+    "calmar",
+    "ann_return",
+    "ann_vol",
+    "summary",
+    # anti-overfit gates
     "probabilistic_sharpe_ratio",
     "expected_max_sharpe",
     "deflated_sharpe_ratio",
     "pbo",
     "build_return_matrix",
     "gaussian_dsr",
+    # forecast comparison
     "qlike",
     "diebold_mariano",
+    # multiple testing
     "romano_wolf",
     "reality_check",
     "benjamini_hochberg",
+    # resampling
     "block_resample_idx",
     "ci_from_bootstrap",
 ]

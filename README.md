@@ -60,10 +60,40 @@ boot = rng.normal(0, 1, size=(2000, K))          # centred bootstrap draws under
 print("reject:", romano_wolf(stats, boot, alpha=0.05)["reject"])
 ```
 
+**End to end — backtest → walk-forward → deflate:** the package's two halves compose, from raw weights
+to an honesty verdict.
+```python
+import numpy as np, pandas as pd
+from honest_backtest import run_backtest, run_walk_forward, summary, deflated_sharpe_ratio
+
+rng = np.random.default_rng(0)
+idx = pd.date_range("2020-01-01", periods=400, freq="W")
+returns = pd.DataFrame({"a": rng.normal(0.001, 0.02, 400), "b": rng.normal(0.001, 0.02, 400)}, index=idx)
+
+# a trivial "always long a" strategy: target weights decided at t, held over t+1 (no look-ahead)
+weights = pd.DataFrame({"a": 1.0, "b": 0.0}, index=idx)
+res = run_backtest(weights, returns, cost_bps=5.0, freq="W")
+print(summary(res)["sharpe"])                       # full-sample metrics
+
+# walk-forward OOS: refit weights on each train window, stitch the out-of-sample returns
+def make_weights(train_returns, test_index):
+    best = train_returns.mean().idxmax()            # pick the better asset in-sample
+    return pd.DataFrame({c: (1.0 if c == best else 0.0) for c in train_returns.columns}, index=test_index)
+
+splits, results = run_walk_forward(              # returns (folds, per-fold BacktestResults)
+    make_weights, returns, train=104, test=26, mode="expanding", cost_bps=5.0, freq="W"
+)
+oos_returns = pd.concat([r.returns for r in results])   # stitch the out-of-sample returns
+dsr = deflated_sharpe_ratio(oos_returns.to_numpy(), n_trials=2, sr_variance=0.01)
+print("OOS DSR:", round(dsr["dsr"], 3))             # is the walk-forward Sharpe real after deflation?
+```
+
 ## API
 
-`deflated_sharpe_ratio`, `probabilistic_sharpe_ratio`, `expected_max_sharpe`, `gaussian_dsr`, `pbo`,
-`build_return_matrix` · `qlike`, `diebold_mariano` · `romano_wolf`, `reality_check`,
+**Backtest harness:** `run_backtest`, `BacktestResult`, `run_walk_forward`, `walk_forward_splits`,
+`summary`, `sharpe`, `sortino`, `max_drawdown`, `calmar`, `ann_return`, `ann_vol`.
+**Honest-inference gates:** `deflated_sharpe_ratio`, `probabilistic_sharpe_ratio`, `expected_max_sharpe`,
+`gaussian_dsr`, `pbo`, `build_return_matrix` · `qlike`, `diebold_mariano` · `romano_wolf`, `reality_check`,
 `benjamini_hochberg` · `block_resample_idx`, `ci_from_bootstrap`.
 
 ## References
