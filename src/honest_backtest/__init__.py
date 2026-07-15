@@ -2,11 +2,21 @@
 
 Deflate a Sharpe for multiple testing (DSR), estimate the probability of backtest overfitting (PBO),
 compare two forecasts (Diebold-Mariano), and control the family-wise error rate under dependence
-(Romano-Wolf / White Reality Check). numpy/scipy/pandas-pure, no other dependencies.
+(Romano-Wolf / White Reality Check). Pin a run's provenance with a reproducibility manifest and detect
+upstream data drift with fingerprint gates. numpy/scipy/pandas-pure, no other dependencies.
 """
 
+from honest_backtest.drift import run_drift_check, synthetic_fetcher
 from honest_backtest.engine import BacktestResult, run_backtest
 from honest_backtest.forecast_eval import diebold_mariano, qlike
+from honest_backtest.manifest import (
+    build_manifest,
+    data_fingerprint,
+    git_info,
+    hash_config,
+    package_versions,
+    write_manifest,
+)
 from honest_backtest.metrics import (
     ann_return,
     ann_vol,
@@ -28,7 +38,7 @@ from honest_backtest.overfit import (
 from honest_backtest.resample import block_resample_idx, ci_from_bootstrap
 from honest_backtest.walkforward import run_walk_forward, walk_forward_splits
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     # backtest harness
@@ -61,4 +71,13 @@ __all__ = [
     # resampling
     "block_resample_idx",
     "ci_from_bootstrap",
+    # reproducibility manifest + data-drift gate
+    "data_fingerprint",
+    "hash_config",
+    "git_info",
+    "package_versions",
+    "build_manifest",
+    "write_manifest",
+    "run_drift_check",
+    "synthetic_fetcher",
 ]

@@ -11,6 +11,9 @@ separate a real edge from a data-snooped one:
   with QLIKE for volatility forecasts.
 - **Do my many tests survive multiple-comparison control under dependence?** — Romano-Wolf stepdown
   (FWER), White's Reality Check (data-snooping), Benjamini-Hochberg (FDR).
+- **Is my run reproducible, and did the upstream data change under me?** — a run-provenance manifest
+  (git commit, environment, config hash, seed) and deterministic DataFrame fingerprints with a
+  data-drift gate.
 
 Pure `numpy` / `scipy` / `pandas`, no other dependencies. Extracted and generalized from a private
 quant-research program whose main empirical result was a stack of *disciplined negatives* — these are the
@@ -88,6 +91,28 @@ dsr = deflated_sharpe_ratio(oos_returns.to_numpy(), n_trials=2, sr_variance=0.01
 print("OOS DSR:", round(dsr["dsr"], 3))             # is the walk-forward Sharpe real after deflation?
 ```
 
+**Reproducibility — fingerprint the inputs, catch upstream drift:** an honest backtest is a reproducible
+one. Pin a run's provenance with a manifest, and fail loudly if your data source silently changes.
+```python
+import io, json, tempfile, os
+from honest_backtest import run_drift_check, synthetic_fetcher, data_fingerprint
+
+# 1. fingerprint any DataFrame deterministically (same index+columns+values -> same sha256)
+fp = synthetic_fetcher("synthetic:7", "1h", "", "")
+print("rows:", data_fingerprint(fp, name="demo")["n_rows"])
+
+# 2. seed a reference of expected fingerprints, then gate against drift in CI
+ref = os.path.join(tempfile.mkdtemp(), "reference_fingerprints.json")
+json.dump({"targets": {"demo_btc": {"symbol": "synthetic:7", "timeframe": "1h",
+                                    "start": "", "end": ""}}}, open(ref, "w"))
+run_drift_check(ref, fetcher=synthetic_fetcher, seed=True, out=io.StringIO())   # seed once
+print("same source -> rc", run_drift_check(ref, fetcher=synthetic_fetcher, out=io.StringIO()))   # 0
+bad = lambda *a: synthetic_fetcher("synthetic:8", "1h", "", "")                 # data changed
+print("drifted source -> rc", run_drift_check(ref, fetcher=bad, out=io.StringIO()))              # 1
+```
+Supply your own `fetcher` — any `(symbol, timeframe, start, end) -> DataFrame` — for real data sources;
+`synthetic_fetcher` is the bundled deterministic one for tests and examples.
+
 ## API
 
 **Backtest harness:** `run_backtest`, `BacktestResult`, `run_walk_forward`, `walk_forward_splits`,
@@ -95,6 +120,8 @@ print("OOS DSR:", round(dsr["dsr"], 3))             # is the walk-forward Sharpe
 **Honest-inference gates:** `deflated_sharpe_ratio`, `probabilistic_sharpe_ratio`, `expected_max_sharpe`,
 `gaussian_dsr`, `pbo`, `build_return_matrix` · `qlike`, `diebold_mariano` · `romano_wolf`, `reality_check`,
 `benjamini_hochberg` · `block_resample_idx`, `ci_from_bootstrap`.
+**Reproducibility:** `data_fingerprint`, `hash_config`, `git_info`, `package_versions`, `build_manifest`,
+`write_manifest` · `run_drift_check`, `synthetic_fetcher`.
 
 ## References
 
