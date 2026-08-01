@@ -1,21 +1,11 @@
-"""Moving-block bootstrap index resampling + a percentile confidence interval helper.
+"""Back-compat shim: block-bootstrap resampling now lives in the foundation package honest-inference.
 
-Both numpy-pure; used by multiple_testing.reality_check and available for block-bootstrap CIs.
+The logic is defined once in ``honest_inference.bootstrap`` (topology Move 2, layered-siblings family);
+this module forwards the historical names so ``honest_backtest.resample`` imports keep working.
 """
-
 from __future__ import annotations
 
-import numpy as np
+from honest_inference import block_resample_index as block_resample_idx
+from honest_inference import bootstrap_ci as ci_from_bootstrap
 
-
-def block_resample_idx(n: int, block_len: int, rng: np.random.Generator) -> np.ndarray:
-    n_blocks = int(np.ceil(n / block_len))
-    offsets = np.arange(block_len)
-    starts = rng.integers(0, n - block_len + 1, size=n_blocks)
-    return (starts[:, None] + offsets[None, :]).ravel()[:n]
-
-
-def ci_from_bootstrap(boot: np.ndarray) -> tuple[float, float]:
-    if np.all(np.isnan(boot)):
-        return float("nan"), float("nan")
-    return float(np.nanpercentile(boot, 2.5)), float(np.nanpercentile(boot, 97.5))
+__all__ = ["block_resample_idx", "ci_from_bootstrap"]
