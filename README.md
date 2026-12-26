@@ -133,4 +133,4 @@ Supply your own `fetcher` — any `(symbol, timeframe, start, end) -> DataFrame`
 
 ## License
 
-MIT © 2026 Robin Denis. Research software — not investment advice.
+MIT, see [LICENSE](LICENSE). Research software — not investment advice.

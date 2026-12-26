@@ -3,8 +3,7 @@
 All notable changes to **honest-backtest** are documented here.
 
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) · Versioning: [SemVer](https://semver.org/).
-Part of the `honest-*` core family; the cross-repo dependency map lives in the Quant-lab repo's
-`docs/PLATFORM.md`. (Dates are when each version's code landed; the first public GitHub tag was v0.3.0 on
+Part of the `honest-*` core family. (Dates are when each version's code landed; the first public GitHub tag was v0.3.0 on
 2026-08-01, v0.4.0 on 2026-08-02.)
 
 ## [0.4.0] — 2026-08-01
@@ -28,7 +27,7 @@ Part of the `honest-*` core family; the cross-repo dependency map lives in the Q
 
 ## [0.1.0] — 2026-07-13
 
-Initial cut. Backtest-honesty stat-core extracted from the Quant-lab program.
+Initial cut. Backtest-honesty stat-core extracted from a research program.
 
 ### Added
 - Deflated Sharpe (DSR) / PBO / PSR, Diebold-Mariano, and Romano-Wolf / White Reality Check /
